@@ -1,0 +1,12 @@
+build/
+release/
+*.o
+*.obj
+*.res
+*.pdb
+*.ilk
+LabelPrinter.ini
+LabelPrinter.ini.bak
+LabelPrinter.ini.tmp
+__pycache__/
+PROMPT.md

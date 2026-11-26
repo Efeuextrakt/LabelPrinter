@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build + selftest (${{ matrix.compiler }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [msvc, gcc]
+    env:
+      LABELPRINTER_COMPILER: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MinGW-w64 g++
+        if: matrix.compiler == 'gcc'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          release: false
+          install: mingw-w64-x86_64-gcc
+
+      - name: Build
+        shell: cmd
+        run: build.bat build
+
+      - name: Selftest
+        shell: cmd
+        run: |
+          build\LabelPrinter.exe --selftest > build\selftest.log
+          set RC=%ERRORLEVEL%
+          type build\selftest.log
+          exit /b %RC%
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LabelPrinter-${{ matrix.compiler }}
+          path: build/LabelPrinter.exe

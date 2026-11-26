@@ -8,7 +8,7 @@ rem   build.bat debug     Debug-Build nach build\debug\LabelPrinter.exe
 rem   build.bat package   Release-Build + Selbsttest, dann release\LabelPrinter-<Version>-win64.zip
 rem
 rem Compiler: MSVC (vswhere + vcvars64.bat) wird bevorzugt. Ist kein MSVC installiert,
-rem wird MinGW-w64 g++ (z. B. MSYS2) mit statischer Laufzeit verwendet.
+rem wird MSYS2 UCRT64 g++ (C:\msys64\ucrt64\bin, sonst ein g++ im PATH) mit statischer Laufzeit verwendet.
 rem Mit "set LABELPRINTER_COMPILER=msvc" bzw. "=gcc" laesst sich die Wahl erzwingen.
 
 setlocal EnableExtensions EnableDelayedExpansion
@@ -115,7 +115,7 @@ call :find_gxx
 if not errorlevel 1 goto :build_gxx
 echo FEHLER: Kein C++-Compiler gefunden.
 echo Bitte Visual Studio / Build Tools mit "Desktopentwicklung mit C++" installieren
-echo ^(oder alternativ MSYS2 mit mingw-w64-x86_64-gcc^).
+echo ^(oder alternativ MSYS2 mit mingw-w64-ucrt-x86_64-gcc^).
 exit /b 1
 
 rem ------------------------------------------------------------------------------------------
@@ -169,15 +169,16 @@ exit /b 0
 
 rem ------------------------------------------------------------------------------------------
 :find_gxx
+rem MSYS2 UCRT64 first, so another MinGW g++ earlier in PATH (e.g. mingw64) is not picked by accident.
 set "GXX="
 set "GXXDIR="
-for /f "delims=" %%i in ('where g++.exe 2^>nul') do if not defined GXX (
+if exist "C:\msys64\ucrt64\bin\g++.exe" (
+    set "GXX=C:\msys64\ucrt64\bin\g++.exe"
+    set "GXXDIR=C:\msys64\ucrt64\bin"
+)
+if not defined GXX for /f "delims=" %%i in ('where g++.exe 2^>nul') do if not defined GXX (
     set "GXX=%%i"
     set "GXXDIR=%%~dpi"
-)
-for %%d in ("C:\msys64\ucrt64\bin" "C:\msys64\mingw64\bin") do if not defined GXX if exist "%%~d\g++.exe" (
-    set "GXX=%%~d\g++.exe"
-    set "GXXDIR=%%~d"
 )
 if not defined GXX exit /b 1
 exit /b 0
@@ -199,7 +200,16 @@ set "INC=-isystem third_party/imgui -isystem third_party/imgui/backends"
 set "WARN=-Wall -Wextra -Wconversion -Wshadow"
 set "LIBS=-ld3d11 -ldxgi -ld3dcompiler -luser32 -lgdi32 -lcomdlg32 -lwinspool -ldwmapi -ladvapi32 -lshell32 -limm32 -lole32"
 if not exist "%OUT%\obj" mkdir "%OUT%\obj"
-echo Kompiliere mit g++ ^(%CFG%, MSVC nicht gefunden^): "%GXX%"
+echo Kompiliere mit g++ ^(%CFG%^): "%GXX%"
+
+rem Cached ImGui objects are only valid for the g++ that built them (mingw64 and ucrt64 must not be mixed).
+set "STAMP=%OUT%\obj\gxx.txt"
+set "OLDGXX="
+if exist "%STAMP%" set /p OLDGXX=<"%STAMP%"
+if /i not "!OLDGXX!"=="!GXX!" (
+    del /q "%OUT%\obj\*.o" 2>nul
+    >"%STAMP%" echo(!GXX!
+)
 
 rem Vendored ImGui: einmalig ohne Projekt-Warnungen in build\obj kompilieren.
 set "IMGUI_OBJS="

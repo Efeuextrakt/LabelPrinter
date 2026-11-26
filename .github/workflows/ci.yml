@@ -16,30 +16,31 @@ concurrency:
 
 jobs:
   build:
-    name: Build + selftest (${{ matrix.compiler }})
+    name: Build + selftest (${{ matrix.name }})
     runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
-        compiler: [msvc, gcc]
+        include:
+          - name: MSVC
+            compiler: msvc
+            artifact: msvc
+          - name: UCRT64 g++
+            compiler: gcc
+            artifact: ucrt64
     env:
       LABELPRINTER_COMPILER: ${{ matrix.compiler }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install MinGW-w64 g++
+      # build.bat uses C:\msys64\ucrt64\bin\g++.exe (release: false = the runner's preinstalled C:\msys64).
+      - name: Install MSYS2 UCRT64 g++
         if: matrix.compiler == 'gcc'
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
           release: false
           install: mingw-w64-ucrt-x86_64-gcc
-
-      # build.bat takes the first g++ on PATH; the runner also ships an older C:\mingw64.
-      - name: Use UCRT64 g++
-        if: matrix.compiler == 'gcc'
-        shell: cmd
-        run: echo C:\msys64\ucrt64\bin>>%GITHUB_PATH%
 
       - name: Build
         shell: cmd
@@ -55,6 +56,6 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: LabelPrinter-${{ matrix.compiler }}
+          name: LabelPrinter-${{ matrix.artifact }}
           path: build/LabelPrinter.exe
           retention-days: 14

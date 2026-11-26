@@ -165,9 +165,9 @@ build.bat package    Release-Build + Selbsttest -> release\LabelPrinter-<Version
 - **Compiler:** Bevorzugt wird MSVC. `build.bat` sucht Visual Studio bzw. die Build Tools
   (Workload „Desktopentwicklung mit C++“) über `vswhere.exe`, lädt `vcvars64.bat` und kompiliert
   alles mit einem `cl`-Aufruf (`/O2 /MT /EHsc /std:c++17 /utf-8 /W4`, `/SUBSYSTEM:WINDOWS`).
-- **Ohne MSVC** wird automatisch MinGW-w64 `g++` verwendet (z. B. MSYS2 `C:\msys64\mingw64\bin`
-  oder `ucrt64`), ebenfalls mit statischer Laufzeit (`-static`). Die Wahl lässt sich mit
-  `set LABELPRINTER_COMPILER=msvc` bzw. `=gcc` erzwingen.
+- **Ohne MSVC** wird MSYS2 UCRT64 `g++` aus `C:\msys64\ucrt64\bin` verwendet (Paket
+  `mingw-w64-ucrt-x86_64-gcc`), ebenfalls mit statischer Laufzeit (`-static`); fehlt es, der erste
+  `g++` im `PATH`. Die Wahl lässt sich mit `set LABELPRINTER_COMPILER=msvc` bzw. `=gcc` erzwingen.
 - Wird kein Compiler gefunden oder schlägt das Kompilieren fehl, bricht das Skript mit einer
   Meldung und einem Exit-Code ≠ 0 ab.
 - Dear ImGui **v1.93.1** liegt unter `third_party\imgui\` (MIT-Lizenz, siehe `LICENSE.txt`).

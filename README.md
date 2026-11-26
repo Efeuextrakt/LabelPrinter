@@ -75,7 +75,7 @@ einstellen ([so geht’s](docs/ANLEITUNG.md#druckversatz-kalibrieren)).
 ## Aus dem Quellcode bauen
 
 ```bat
-build.bat            :: Release-Build -> build\LabelPrinter.exe   (MSVC oder MinGW-w64 g++)
+build.bat            :: Release-Build -> build\LabelPrinter.exe   (MSVC oder MSYS2 UCRT64 g++)
 build.bat run        :: bei Bedarf bauen, dann starten
 build.bat debug      :: Debug-Build -> build\debug\LabelPrinter.exe
 build.bat package    :: Release-Zip mit Selbsttest -> release\

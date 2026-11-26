@@ -7,6 +7,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build + selftest (${{ matrix.compiler }})
@@ -18,15 +25,15 @@ jobs:
     env:
       LABELPRINTER_COMPILER: ${{ matrix.compiler }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install MinGW-w64 g++
         if: matrix.compiler == 'gcc'
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           release: false
-          install: mingw-w64-x86_64-gcc
+          install: mingw-w64-ucrt-x86_64-gcc
 
       - name: Build
         shell: cmd
@@ -40,7 +47,8 @@ jobs:
           type build\selftest.log
           exit /b %RC%
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: LabelPrinter-${{ matrix.compiler }}
           path: build/LabelPrinter.exe
+          retention-days: 14

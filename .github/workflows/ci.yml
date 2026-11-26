@@ -35,6 +35,12 @@ jobs:
           release: false
           install: mingw-w64-ucrt-x86_64-gcc
 
+      # build.bat takes the first g++ on PATH; the runner also ships an older C:\mingw64.
+      - name: Use UCRT64 g++
+        if: matrix.compiler == 'gcc'
+        shell: cmd
+        run: echo C:\msys64\ucrt64\bin>>%GITHUB_PATH%
+
       - name: Build
         shell: cmd
         run: build.bat build
